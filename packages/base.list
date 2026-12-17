@@ -38,6 +38,7 @@ curl
 wget
 ca-certificates
 xz-utils
+zstd
 unzip
 zip
 p7zip-full
