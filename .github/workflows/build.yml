@@ -9,7 +9,7 @@ on:
       - ".gitignore"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: fenestra-iso-${{ github.ref }}
@@ -71,6 +71,16 @@ jobs:
             verify.log
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES='Fenestra OS 1.0 "Casement" live/installable ISO (Debian 13 trixie amd64, KDE Plasma 6, Win11 theme, Wine, Calamares). Boot in a VM with 4 GB RAM and 30 GB disk. Asset is ~1.8 GB; SHA256 is in SHA256SUMS.'
+          if ! gh release view v1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create v1.0 --repo "$GITHUB_REPOSITORY" --title 'Fenestra OS 1.0 "Casement"' --notes "$NOTES"
+          fi
+          gh release upload v1.0 out/fenestra-1.0-amd64.iso out/SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
