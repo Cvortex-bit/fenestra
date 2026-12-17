@@ -16,7 +16,10 @@ MODULES=most
 RESUME=none
 EOF
 
-rchroot "update-initramfs -c -k all > '$LOG' 2>&1" || { tail -40 "$LOG"; exit 1; }
+if ! rchroot "update-initramfs -c -k all" > "$LOG" 2>&1; then
+  tail -40 "$LOG"
+  exit 1
+fi
 tail -5 "$LOG" || true
 KERNEL="$(ls "$ROOTFS/boot"/vmlinuz-* | sort -V | tail -1)"
 INITRD="$(ls "$ROOTFS/boot"/initrd.img-* | sort -V | tail -1)"

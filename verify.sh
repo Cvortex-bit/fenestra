@@ -34,7 +34,7 @@ check "usr/bin/kwin_wayland"           "KWin Wayland"
 check "usr/bin/sddm"                   "SDDM"
 check "usr/lib/wine/wine64"            "Wine64 loader"
 check "usr/bin/calamares"              "Calamares installer"
-check "lib/systemd/systemd"            "systemd"
+check "usr/lib/systemd/systemd"        "systemd"
 check "usr/share/plasma/look-and-feel/com.github.yeyushengfan258.Win11OS-dark" "Win11 Look&Feel"
 check "usr/share/color-schemes/Win11OSDark.colors"      "Win11 color scheme"
 check "usr/share/icons/Win11"                           "Win11 icons"
@@ -51,7 +51,9 @@ check "etc/xdg/mimeapps.list"                           ".exe -> Wine associatio
 check "usr/share/initramfs-tools"                        "initramfs-tools"
 
 echo "== extracted metadata =="
-unsquashfs -d "$WORK/root" -q "$WORK/fs.squashfs" etc/os-release etc/sddm.conf.d/00-fenestra.conf etc/xdg/kdeglobals etc/calamares/settings.conf 2>/dev/null || true
+for f in etc/os-release etc/sddm.conf.d/00-fenestra.conf etc/xdg/kdeglobals etc/calamares/settings.conf; do
+  unsquashfs -d "$WORK/root" -q -f "$WORK/fs.squashfs" "$f" 2>/dev/null || true
+done
 [ -f "$WORK/root/etc/os-release" ] && { echo "-- os-release:"; cat "$WORK/root/etc/os-release"; }
 
 echo "== initramfs contains live-boot + plymouth =="

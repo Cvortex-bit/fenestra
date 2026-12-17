@@ -6,6 +6,7 @@ echo "[00-host] installing build tools"
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
   debootstrap \
+  initramfs-tools-core \
   squashfs-tools \
   xorriso \
   mtools \
