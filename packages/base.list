@@ -20,8 +20,6 @@ squashfs-tools
 e2fsprogs
 grub-pc-bin
 grub-efi-amd64-bin
-grub-efi-amd64
-grub-pc
 shim-signed
 efibootmgr
 cryptsetup
