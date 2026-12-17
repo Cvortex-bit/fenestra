@@ -47,6 +47,7 @@ jobs:
         if: always()
         run: |
           if [ -f out/fenestra-1.0-amd64.iso ]; then
+            sudo chown -R "$(id -u):$(id -g)" out
             sha256sum out/fenestra-1.0-amd64.iso | tee out/SHA256SUMS
             SIZE=$(du -h out/fenestra-1.0-amd64.iso | cut -f1)
             {
