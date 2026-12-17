@@ -1,12 +1,11 @@
 # Fenestra OS — KDE Plasma 6 desktop
 plasma-desktop
 plasma-workspace
-plasma-workspace-wayland
 plasma-nm
 plasma-pa
 plasma-discover
 plasma-systemmonitor
-kdeplasma-addons
+kdeplasma-addons-data
 kscreen
 kwin-wayland
 kwin-x11
@@ -20,7 +19,7 @@ kate
 ark
 gwenview
 okular
-spectacle
+kde-spectacle
 systemsettings
 kde-config-gtk-style
 xdg-desktop-portal-kde

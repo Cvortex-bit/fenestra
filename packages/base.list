@@ -48,7 +48,8 @@ dbus
 dbus-x11
 fonts-liberation
 fonts-crosextra-carlito
-fonts-selawik
+fonts-liberation2
+fonts-crosextra-caladea
 fonts-noto-color-emoji
 fonts-dejavu-core
 parted
