@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Install Fenestra OS
+Comment=Install Fenestra OS to disk with Calamares
+Exec=sudo -E calamares
+Icon=fenestra
+Terminal=false
+Categories=System;Settings;

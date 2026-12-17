@@ -1,0 +1,7 @@
+# Fenestra OS — Wine (Win32 app support; i386 is added in 01-bootstrap)
+wine
+wine64
+wine32
+wine64-tools
+winetricks
+cabextract

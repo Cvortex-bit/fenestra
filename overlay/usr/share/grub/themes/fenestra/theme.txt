@@ -1,0 +1,15 @@
+title-text: ""
+desktop-image: "background.png"
+desktop-color: "#05070f"
++ boot_menu {
+    left = 20%
+    top = 42%
+    width = 60%
+    height = 35%
+    item_color = "#c7d6ff"
+    selected_item_color = "#ffffff"
+    item_height = 30
+    item_spacing = 6
+    icon_width = 0
+    icon_height = 0
+}

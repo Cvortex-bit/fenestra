@@ -1,0 +1,4 @@
+Fenestra OS 1.0 "Casement" — Linux with a Windows 11 shell
+  Install to disk : sudo calamares
+  Windows apps    : wine / winetricks
+  Repo            : https://github.com/Cvortex-bit/fenestra

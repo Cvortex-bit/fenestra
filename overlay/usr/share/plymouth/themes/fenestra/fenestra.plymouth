@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Fenestra
+Description=Fenestra OS boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/fenestra
+ScriptFile=/usr/share/plymouth/themes/fenestra/fenestra.script

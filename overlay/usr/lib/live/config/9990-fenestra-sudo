@@ -1,0 +1,4 @@
+#!/bin/sh
+# live-config hook: passwordless sudo for the live session user (RAM overlay only)
+printf '%s ALL=(ALL:ALL) NOPASSWD: ALL\n' "${LIVE_USERNAME:-fenestra}" > /etc/sudoers.d/fenestra-live
+chmod 440 /etc/sudoers.d/fenestra-live

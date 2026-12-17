@@ -1,0 +1,11 @@
+NAME="Fenestra OS"
+PRETTY_NAME="Fenestra OS 1.0"
+VERSION_ID="1.0"
+VERSION="1.0 (Casement)"
+VERSION_CODENAME=casement
+DEBIAN_CODENAME=trixie
+ID=fenestra
+ID_LIKE=debian
+HOME_URL="https://github.com/Cvortex-bit/fenestra"
+SUPPORT_URL="https://github.com/Cvortex-bit/fenestra/issues"
+BUG_REPORT_URL="https://github.com/Cvortex-bit/fenestra/issues"

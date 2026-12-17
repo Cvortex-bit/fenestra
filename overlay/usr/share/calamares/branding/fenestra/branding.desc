@@ -1,0 +1,14 @@
+---
+componentName: fenestra
+productName: Fenestra OS
+shortVersion: "1.0"
+version: "1.0"
+shortDescription: "A Windows 11-style Linux desktop built on Debian 13."
+versionedName: Fenestra 1.0 "Casement"
+bootloaderEntryName: Fenestra OS
+productUrl: "https://github.com/Cvortex-bit/fenestra"
+supportUrl: "https://github.com/Cvortex-bit/fenestra/issues"
+releaseNotesUrl: "https://github.com/Cvortex-bit/fenestra/releases"
+image: "logo.png"
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
