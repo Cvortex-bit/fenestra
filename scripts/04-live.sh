@@ -37,9 +37,12 @@ find "$ROOTFS/dev" -mindepth 1 -maxdepth 1 -exec rm -rf {} + 2>/dev/null || true
 
 echo "[04-live] staging ISO tree"
 rm -rf "$ISODIR"
-mkdir -p "$ISODIR/live" "$ISODIR/boot/grub" "$ISODIR/.disk"
+mkdir -p "$ISODIR/live" "$ISODIR/boot/grub/themes/fenestra" "$ISODIR/.disk"
 cp -f "$KERNEL" "$ISODIR/live/vmlinuz"
 cp -f "$INITRD" "$ISODIR/live/initrd.img"
+
+# Copy Fenestra GRUB theme assets into the live ISO as well
+cp -f "$ROOTFS/usr/share/grub/themes/fenestra/"* "$ISODIR/boot/grub/themes/fenestra/"
 
 echo "Fenestra OS 1.0 \"Casement\" - amd64 Live / Install ISO" > "$ISODIR/.disk/info"
 echo "Debian GNU/Linux 13 (trixie) - amd64"                 > "$ISODIR/.disk/base_installable"
@@ -49,17 +52,32 @@ printf 'Fenestra OS\n' > "$ISODIR/.disk/fenestra"
 cat > "$ISODIR/boot/grub/grub.cfg" <<'EOF'
 set default=0
 set timeout=10
+
 insmod all_video
 insmod gfxterm
+insmod gfxmenu
 insmod png
 insmod part_gpt
 insmod part_msdos
 insmod fat
 insmod iso9660
 insmod ext2
+
+if [ -f "$prefix/fonts/unicode.pf2" ]; then
+    loadfont "$prefix/fonts/unicode.pf2"
+elif [ -f /boot/grub/fonts/unicode.pf2 ]; then
+    loadfont /boot/grub/fonts/unicode.pf2
+fi
+
+set gfxmode=auto
 terminal_output gfxterm
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
+
+if [ -f /boot/grub/themes/fenestra/theme.txt ]; then
+    set theme=/boot/grub/themes/fenestra/theme.txt
+    export theme
+fi
 
 menuentry "Fenestra OS 1.0 — Live desktop (autologin)" {
     linux /live/vmlinuz boot=live components quiet splash plymouth.ignore-serial-consoles live-config.username=fenestra live-config.locales=en_US.UTF-8 live-config.timezone=UTC
@@ -80,10 +98,6 @@ menuentry "Boot from local disk (UEFI)" {
     exit
 }
 EOF
-
-# Desktop-system GRUB theme for installed systems (parsed by grub-mkconfig on target)
-mkdir -p "$ISODIR/boot/grub/themes/fenestra"
-cp -f "$ROOTFS/usr/share/grub/themes/fenestra/"* "$ISODIR/boot/grub/themes/fenestra/" 2>/dev/null || true
 
 echo "[04-live] mksquashfs (zstd, this takes a few minutes)"
 T0=$(date +%s)

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Winetricks
+Comment=Install Windows runtimes and libraries into Wine prefixes
+Exec=winetricks --gui
+Icon=wine
+Terminal=false
+Categories=System;Utility;

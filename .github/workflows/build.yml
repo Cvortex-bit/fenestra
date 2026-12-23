@@ -23,6 +23,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Preflight validation (syntax + Calamares YAML + configs)
+        run: bash verify.sh --preflight
+
+      - name: Cache pinned theme repos
+        id: theme-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            cache/Win11OS-kde
+            cache/Win11-icon-theme
+            cache/menu-11-next
+            cache/win11-sddm-theme
+          key: fenestra-themes-${{ hashFiles('scripts/03-branding.sh') }}
+
       - name: Free disk space
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL \
@@ -37,6 +51,13 @@ jobs:
         run: |
           set -o pipefail
           sudo bash build.sh 2>&1 | tee build.log
+
+      - name: Fix cache ownership for GitHub Actions cache save
+        if: always()
+        run: |
+          if [ -d cache ]; then
+            sudo chown -R "$(id -u):$(id -g)" cache
+          fi
 
       - name: Verify ISO structure
         run: |

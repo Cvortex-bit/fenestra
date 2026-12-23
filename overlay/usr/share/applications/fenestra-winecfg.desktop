@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Wine Configuration
+Comment=Configure Windows compatibility layer settings (winecfg)
+Exec=winecfg
+Icon=wine
+Terminal=false
+Categories=System;Settings;

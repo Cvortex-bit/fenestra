@@ -2,8 +2,19 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
+# Pinned upstream theme revisions (update together with .github/workflows/build.yml cache key)
+WIN11_KDE_REV="9f021c3e71da7baf59a0614ab858d53b1e455fd5"
+WIN11_ICON_REV="a5b460a407da143b32f19a503d7fcebb3edf2371"
+MENU11_REV="eda5490e4e0b66c2bf7fe1c9594ab9ba605545c7"
+WIN11_SDDM_REV="6482945197d700aee806b8eb98c3263cba6f3ba1"
+
 echo "[03-branding] overlay + assets"
 cp -a "$REPO_ROOT/overlay/." "$ROOTFS/"
+
+# Ensure desktop installer shortcut is trusted/executable by Plasma
+if [ -f "$ROOTFS/etc/skel/Desktop/Fenestra Installer.desktop" ]; then
+  chmod 755 "$ROOTFS/etc/skel/Desktop/Fenestra Installer.desktop"
+fi
 
 # --- generated images -------------------------------------------------------
 WALL_DIR="$ROOTFS/usr/share/wallpapers/Fenestra/contents/images"
@@ -22,17 +33,25 @@ mkdir -p "$ROOTFS/boot/grub/themes/fenestra"
 cp -f "$GRUB_THEME/background.png" "$ROOTFS/boot/grub/themes/fenestra/background.png"
 cp -f "$GRUB_THEME/theme.txt" "$ROOTFS/boot/grub/themes/fenestra/theme.txt"
 
-# --- theme sources ----------------------------------------------------------
-echo "[03-branding] cloning theme repos"
-fetch_repo "https://github.com/yeyushengfan258/Win11OS-kde.git"        "$CACHE/Win11OS-kde"
-fetch_repo "https://github.com/yeyushengfan258/Win11-icon-theme.git"   "$CACHE/Win11-icon-theme"
-fetch_repo "https://github.com/adhec/OnzeMenuKDE.git"                  "$CACHE/OnzeMenuKDE"
-fetch_repo "https://github.com/syrupderg/win11-sddm-theme.git"         "$CACHE/win11-sddm-theme"
+# --- theme sources (pinned + validated) -------------------------------------
+echo "[03-branding] cloning pinned theme repos"
+fetch_repo "https://github.com/yeyushengfan258/Win11OS-kde.git"      "$CACHE/Win11OS-kde"      "$WIN11_KDE_REV"
+fetch_repo "https://github.com/yeyushengfan258/Win11-icon-theme.git" "$CACHE/Win11-icon-theme" "$WIN11_ICON_REV"
+fetch_repo "https://github.com/Eisteed/menu-11-next.git"             "$CACHE/menu-11-next"     "$MENU11_REV"
+fetch_repo "https://github.com/syrupderg/win11-sddm-theme.git"       "$CACHE/win11-sddm-theme" "$WIN11_SDDM_REV"
+
+for req in \
+  "$CACHE/Win11OS-kde/install.sh" \
+  "$CACHE/Win11-icon-theme/install.sh" \
+  "$CACHE/menu-11-next/metadata.json" \
+  "$CACHE/menu-11-next/contents/ui/main.qml" \
+  "$CACHE/win11-sddm-theme/Main.qml"; do
+  [ -f "$req" ] || { echo "[03-branding] missing expected upstream file: $req" >&2; exit 1; }
+done
 
 mkdir -p "$ROOTFS/tmp/themes"
 cp -a "$CACHE/Win11OS-kde"      "$ROOTFS/tmp/themes/Win11OS-kde"
 cp -a "$CACHE/Win11-icon-theme" "$ROOTFS/tmp/themes/Win11-icon-theme"
-cp -a "$CACHE/OnzeMenuKDE"      "$ROOTFS/tmp/themes/OnzeMenuKDE"
 cp -a "$CACHE/win11-sddm-theme" "$ROOTFS/tmp/themes/win11-sddm-theme"
 chown -R 0:0 "$ROOTFS/tmp/themes"
 
@@ -44,11 +63,15 @@ rchroot "bash /tmp/themes/Win11OS-kde/install.sh"
 rchroot "bash /tmp/themes/Win11-icon-theme/install.sh -d /usr/share/icons -n Win11 -t default -a"
 rchroot "mkdir -p /usr/share/sddm/themes/win11 && cp -a /tmp/themes/win11-sddm-theme/. /usr/share/sddm/themes/win11/"
 
-ONZE_ID="$(jq -r '.KPlugin.Id // empty' "$CACHE/OnzeMenuKDE/package/metadata.json" 2>/dev/null || true)"
-[ -n "$ONZE_ID" ] || ONZE_ID="OnzeMenu"
-echo "[03-branding] OnzeMenu plasmoid id=$ONZE_ID"
-mkdir -p "$ROOTFS/usr/share/plasma/plasmoids/$ONZE_ID"
-cp -a "$CACHE/OnzeMenuKDE/package/." "$ROOTFS/usr/share/plasma/plasmoids/$ONZE_ID/"
+MENU_ID="$(jq -r '.KPlugin.Id // empty' "$CACHE/menu-11-next/metadata.json" 2>/dev/null || true)"
+MENU_API="$(jq -r '."X-Plasma-API-Minimum-Version" // empty' "$CACHE/menu-11-next/metadata.json" 2>/dev/null || true)"
+[ -n "$MENU_ID" ] || MENU_ID="menu.11.next"
+echo "[03-branding] Menu 11 Next plasmoid id=$MENU_ID plasma-min=$MENU_API"
+rm -rf "$ROOTFS/usr/share/plasma/plasmoids/$MENU_ID"
+mkdir -p "$ROOTFS/usr/share/plasma/plasmoids/$MENU_ID"
+cp -a "$CACHE/menu-11-next/metadata.json" "$ROOTFS/usr/share/plasma/plasmoids/$MENU_ID/"
+cp -a "$CACHE/menu-11-next/contents"      "$ROOTFS/usr/share/plasma/plasmoids/$MENU_ID/"
+chown -R 0:0 "$ROOTFS/usr/share/plasma/plasmoids/$MENU_ID"
 
 # --- KDE defaults -----------------------------------------------------------
 LNF="com.github.yeyushengfan258.Win11OS-dark"
@@ -76,6 +99,10 @@ Theme=$ICON
 EOF
 cp -f "$ROOTFS/etc/xdg/kdeglobals" "$ROOTFS/etc/skel/.config/kdeglobals"
 
+# Mirror KWin and Plasma theme defaults into /etc/xdg as well
+[ -f "$ROOTFS/etc/skel/.config/kwinrc" ] && cp -f "$ROOTFS/etc/skel/.config/kwinrc" "$ROOTFS/etc/xdg/kwinrc"
+[ -f "$ROOTFS/etc/skel/.config/plasmarc" ] && cp -f "$ROOTFS/etc/skel/.config/plasmarc" "$ROOTFS/etc/xdg/plasmarc"
+
 cat > "$ROOTFS/etc/skel/.config/kwalletrc" <<'EOF'
 [Wallet]
 Enabled=false
@@ -83,10 +110,17 @@ First Use=false
 EOF
 
 # --- SDDM -------------------------------------------------------------------
-SESSION=plasmax11
-[ -f "$ROOTFS/usr/share/xsessions/plasmax11.desktop" ] || {
-  if [ -f "$ROOTFS/usr/share/xsessions/plasma.desktop" ]; then SESSION=plasma; else SESSION=plasma; fi
-}
+SESSION=""
+if [ -f "$ROOTFS/usr/share/xsessions/plasmax11.desktop" ]; then
+  SESSION="plasmax11"
+elif [ -f "$ROOTFS/usr/share/wayland-sessions/plasma.desktop" ]; then
+  SESSION="plasma"
+elif [ -f "$ROOTFS/usr/share/xsessions/plasma.desktop" ]; then
+  SESSION="plasma"
+else
+  echo "[03-branding] no KDE Plasma session desktop file found in xsessions or wayland-sessions" >&2
+  exit 1
+fi
 echo "[03-branding] sddm autologin session=$SESSION"
 mkdir -p "$ROOTFS/etc/sddm.conf.d"
 cat > "$ROOTFS/etc/sddm.conf.d/00-fenestra.conf" <<EOF
@@ -105,6 +139,9 @@ EOF
 if [ -f "$ROOTFS/usr/lib/systemd/system/sddm.service" ]; then
   ln -sf /usr/lib/systemd/system/sddm.service "$ROOTFS/etc/systemd/system/display-manager.service"
 fi
+if [ -f "$ROOTFS/usr/lib/systemd/system/bluetooth.service" ]; then
+  rchroot "systemctl enable bluetooth.service" || true
+fi
 
 # --- Wine wiring ------------------------------------------------------------
 echo "[03-branding] wine associations + aliases"
@@ -117,6 +154,10 @@ application/vnd.microsoft.portable-executable=wine.desktop;
 application/x-msi=wine.desktop;
 EOF
 cp -f "$ROOTFS/etc/xdg/mimeapps.list" "$ROOTFS/etc/skel/.config/mimeapps.list"
+
+# Refresh desktop + icon caches
+rchroot "command -v update-desktop-database >/dev/null && update-desktop-database /usr/share/applications || true"
+rchroot "command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -q -f -t /usr/share/icons/Win11 || true"
 
 # --- machine-id / cleanup ---------------------------------------------------
 : > "$ROOTFS/etc/machine-id"

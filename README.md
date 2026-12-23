@@ -4,10 +4,10 @@ A Linux desktop with a Windows 11 surface and Win32 app support. Debian 13 (trix
 
 ## What's in the ISO
 
-- **Debian 13 trixie amd64**, non-free firmware (Intel/Realtek/others), NetworkManager, PipeWire/Pulse via Plasma.
-- **Windows 11 look**: `Win11OS-kde` (Win11 Aurorae titlebars, Plasma desktoptheme, color schemes, look-and-feel), `Win11-icon-theme` (Start menu + system icons), `OnzeMenuKDE` (Win11-style Start menu), `win11-sddm-theme` (login screen), custom Fenestra wallpaper + logo.
-- **Win32 app compatibility**: Wine (`wine64` + `wine32:i386`), `winetricks`, `.exe` → Wine MIME association, `cmd`/`winver`/`regedit` shell aliases. Windows-style desktop icons for apps via Wine's `wine.desktop`.
-- **Installer**: Calamares branded for Fenestra (`/etc/calamares`, desktop icon "Install Fenestra OS"), unpacks the live squashfs to disk and installs GRUB (BIOS + UEFI).
+- **Debian 13 trixie amd64**, non-free firmware (Intel/Realtek/others), NetworkManager, PipeWire/WirePlumber/PulseAudio, BlueZ/Bluedevil Bluetooth.
+- **Windows 11 look**: `Win11OS-kde` (Win11 Aurorae titlebars with right-side window buttons, Plasma desktoptheme, color schemes, look-and-feel), `Win11-icon-theme`, `menu-11-next` (native Plasma 6 Win11-style Start menu, centered taskbar), `win11-sddm-theme` (Qt6 login screen), custom Fenestra wallpaper + logo + GRUB theme.
+- **Win32 app compatibility**: Wine (`wine64` + `wine32:i386`), `winetricks` (+ GUI via `kdialog`), `fonts-wine`, `wine-binfmt`, 32/64-bit Mesa Vulkan drivers, `.exe`/`.msi` → Wine MIME association, `cmd`/`winver`/`regedit`/`winecfg` shell aliases, and app-menu launchers.
+- **Installer**: Calamares 3.3 branded for Fenestra (`/etc/calamares`, slideshow, desktop icon "Install Fenestra OS"), runs the full Debian install sequence (`fstab`, `locale`, `keyboard`, `localecfg`, `users`, `initramfs`, `grubcfg`, `bootloader`, `shellprocess`, `displaymanager`, `umount`) and strips live-only passwordless sudo/autologin on installed targets.
 - **Live boot**: `live-boot` + `live-config` (user `fenestra`, autologin, passwordless sudo in live session only), plymouth Fenestra splash, GRUB menu with normal / nomodeset / verbose entries.
 - **Boot**: hybrid BIOS + UEFI via `grub-mkrescue`; volume label `FENESTRA_OS`.
 - **Not included**: persistent live storage / Tails-style amnesia config, Secure Boot signing of the ISO itself (installer target gets `shim-signed` + `grub-efi-amd64`), no proprietary GPU drivers beyond Debian firmware.
@@ -63,5 +63,6 @@ assets/                  wallpaper.svg, logo.svg
 ## Known caveats
 
 - Not boot-tested in CI: the workflow verifies file structure only, not a full desktop boot (no KVM on hosted runners). Boot the ISO in a VM to validate graphics/SDDM/Wine.
-- The Win11 SDDM theme and OnzeMenu are upstream Plasma projects pulled at build time (HEAD); if upstream changes its layout, `verify.sh` will flag missing paths.
-- ISO size is dominated by KDE, firmware, Firefox ESR, Wine32/i386, Calamares, and GRUB; expect a multi-GB artifact.
+- Run `bash verify.sh --preflight` for fast local checks (shell syntax, Calamares YAML/sequence, Plymouth/GRUB config) without building an ISO.
+- Upstream theme repositories (`Win11OS-kde`, `Win11-icon-theme`, `menu-11-next`, `win11-sddm-theme`) are pinned to verified commit SHAs in `scripts/03-branding.sh` and cached in GitHub Actions.
+- ISO size is dominated by KDE, firmware, Firefox ESR, Wine32/i386 + Vulkan, Calamares, and GRUB; expect a ~2 GB artifact.

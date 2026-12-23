@@ -6,19 +6,71 @@ Window.SetBackgroundBottomColor(0.05, 0.07, 0.14);
 
 logo = Image("logo.png");
 logo_sprite = Sprite(logo);
-logo_sprite.SetX(screen_width / 2 - logo.GetWidth() / 2);
-logo_sprite.SetY(screen_height / 2 - logo.GetHeight() / 2 - 30);
+logo_sprite.SetPosition(
+    screen_width / 2 - logo.GetWidth() / 2,
+    screen_height / 2 - logo.GetHeight() / 2 - 40,
+    10
+);
 
-message = null;
-fun message_callback (text) {
-    if (message != null) message.Destroy();
-    message = Text(text, "DejaVu Sans 14");
-    message.SetX(screen_width / 2 - message.GetWidth() / 2);
-    message.SetY(screen_height / 2 + 130);
-}
-Plymouth.SetMessageFunction(message_callback);
-
-fun refresh_callback () {
-    Plymouth.Refresh();
+# Subtle breathing animation for the logo
+time = 0;
+fun refresh_callback() {
+    time++;
+    pulse = 0.88 + 0.12 * Math.Sin(time * 0.06);
+    logo_sprite.SetOpacity(pulse);
 }
 Plymouth.SetRefreshFunction(refresh_callback);
+
+# Position boot status text cleanly beneath the logo
+text_y = screen_height / 2 + logo.GetHeight() / 2 + 24;
+
+status_sprite = Sprite();
+status_sprite.SetOpacity(0);
+
+fun display_message_callback(text) {
+    if (text == "") {
+        status_sprite.SetOpacity(0);
+        return;
+    }
+    msg_image = Image.Text(text, 0.82, 0.88, 1.0, 1.0, "DejaVu Sans 13", "center");
+    status_sprite.SetImage(msg_image);
+    status_sprite.SetPosition(
+        screen_width / 2 - msg_image.GetWidth() / 2,
+        text_y,
+        20
+    );
+    status_sprite.SetOpacity(1);
+}
+Plymouth.SetMessageFunction(display_message_callback);
+Plymouth.SetUpdateStatusFunction(display_message_callback);
+
+fun boot_progress_callback(duration, progress) {
+    if (progress < 0) progress = 0;
+    if (progress > 1) progress = 1;
+    pct = Math.Int(progress * 100);
+    if (pct > 0) {
+        display_message_callback("Starting Fenestra OS... " + pct + "%");
+    }
+}
+Plymouth.SetBootProgressFunction(boot_progress_callback);
+
+fun display_normal_callback() {
+    status_sprite.SetOpacity(0);
+}
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+fun display_password_callback(prompt, bullets) {
+    bullet_str = "";
+    for (i = 0; i < bullets; i++) {
+        bullet_str += "*";
+    }
+    if (prompt == "") prompt = "Password:";
+    display_message_callback(prompt + " " + bullet_str);
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun quit_callback() {
+    logo_sprite.SetOpacity(0);
+    status_sprite.SetOpacity(0);
+}
+Plymouth.SetQuitFunction(quit_callback);

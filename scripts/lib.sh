@@ -30,9 +30,28 @@ rchroot() {
 }
 
 fetch_repo() {
-  local url="$1" dest="$2"
-  if [ ! -d "$dest/.git" ]; then
+  local url="$1" dest="$2" rev="${3:-}"
+  if [ -d "$dest/.git" ] && [ -n "$rev" ]; then
+    local cur
+    cur="$(git -C "$dest" rev-parse HEAD 2>/dev/null || true)"
+    if [ "$cur" = "$rev" ]; then
+      echo "[fetch_repo] using cached $(basename "$dest") @ ${rev:0:12}"
+      return 0
+    fi
+    echo "[fetch_repo] cached $(basename "$dest") mismatch (${cur:0:12} != ${rev:0:12}), refetching"
     rm -rf "$dest"
+  elif [ -d "$dest/.git" ] && [ -z "$rev" ]; then
+    return 0
+  fi
+
+  rm -rf "$dest"
+  if [ -n "$rev" ]; then
+    mkdir -p "$dest"
+    git -C "$dest" init -q
+    git -C "$dest" remote add origin "$url"
+    git -C "$dest" fetch --depth 1 origin "$rev"
+    git -C "$dest" checkout -q --detach FETCH_HEAD
+  else
     git clone --depth 1 "$url" "$dest"
   fi
 }

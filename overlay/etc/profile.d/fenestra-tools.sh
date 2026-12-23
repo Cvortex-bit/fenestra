@@ -2,3 +2,4 @@
 alias cmd='wine cmd.exe'
 alias winver='wine winver'
 alias regedit='wine regedit'
+alias winecfg='wine winecfg'

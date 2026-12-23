@@ -28,6 +28,12 @@ live-config
 live-config-systemd
 plymouth
 plymouth-themes
+pipewire
+pipewire-pulse
+wireplumber
+rtkit
+bluez
+libspa-0.2-bluetooth
 pciutils
 usbutils
 lsof
